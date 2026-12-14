@@ -30,6 +30,7 @@
 	import { activityToastOptions, extractActivityId } from '#lib/utils/activity-toast.js';
 	import { extractApiErrorMessage } from '#lib/utils/api.js';
 	import { hasPermission } from '#lib/utils/auth.js';
+	import { checkedImageUpdateResult, hasSemverVersionChanged } from '#lib/utils/image-update-result.js';
 	import { formatDateTimeShort, formatRelativeTime, instantEpochMilliseconds, nowInstantString } from '#lib/utils/formatting.js';
 
 	interface Props {
@@ -104,7 +105,7 @@
 				}
 				return result.imageUpdate ?? result;
 			}
-			return result;
+			return checkedImageUpdateResult(result);
 		},
 		onSuccess: (data) => {
 			onUpdated?.(data);
@@ -216,7 +217,7 @@
 		return null;
 	});
 
-	const versionChanged = $derived(!!latestVersion && latestVersion !== currentVersion);
+	const versionChanged = $derived(!!latestVersion && hasSemverVersionChanged(currentVersion, latestVersion));
 
 	function checkImageUpdate() {
 		if (!canCheckUpdate || updateCheckMutation.isPending) return;
